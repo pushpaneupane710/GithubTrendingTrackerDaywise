@@ -1,18 +1,18 @@
-import sqlite3
+import sqlite3 
 import os
 from typing import List, Tuple
 from datetime import datetime, timedelta
 
 
 class DatabaseManager:
-    def __init__(self, db_path: str):
+    def __init__(self, db_path: str): #db path is str datatype: typechecking
         self.db_path = db_path
         parent = os.path.dirname(os.path.abspath(db_path))
-        if parent and not os.path.exists(parent):
+        if parent and not os.path.exists(parent): # if path does not exist, it creates path
             os.makedirs(parent, exist_ok=True)
         self._create_table()
 
-    def _connect(self):
+    def _connect(self): # always have connection, it will create even if connection is broken
         conn = sqlite3.connect(self.db_path)
         return conn
     

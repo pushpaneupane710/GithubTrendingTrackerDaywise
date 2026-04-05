@@ -1,30 +1,40 @@
+"""
+This file:
+
+Takes GitHub trending data
+Converts it into a DataFrame
+Computes advanced analytics metrics
+Returns a summary for dashboards / insights
+
+"""
+#Used pandas for transformation and numpy for statistical computation.
 import pandas as pd
 import numpy as np
 from typing import List, Tuple, Dict
 from datetime import datetime
 
-def rows_to_df(rows: List[Tuple[str, str, int]]) -> pd.DataFrame:
-    df = pd.DataFrame(rows, columns=["date", "repo_name", "stars"])
+def rows_to_df(rows: List[Tuple[str, str, int]]) -> pd.DataFrame: # convert raw data rows to df
+    df = pd.DataFrame(rows, columns=["date", "repo_name", "stars"]) # Converts raw list → table
     if df.empty:
         return df
-    df["date"] = pd.to_datetime(df["date"])
-    df = df.sort_values(["date", "stars"], ascending=[True, False]).reset_index(drop=True)
+    df["date"] = pd.to_datetime(df["date"]) #Convert string → date format
+    df = df.sort_values(["date", "stars"], ascending=[True, False]).reset_index(drop=True) #Date ascending (timeline) #Stars descending (top repos first)
     return df
 
-def compute_presence(df: pd.DataFrame) -> pd.DataFrame:
-    total_days = df["date"].nunique()
-    presence = df.groupby("repo_name")["date"].nunique().rename("days_present").reset_index()
-    presence["presence_pct"] = presence["days_present"] / max(1, total_days)
+def compute_presence(df: pd.DataFrame) -> pd.DataFrame:# checking which repos stay trending consistently.
+    total_days = df["date"].nunique() #How many days data exists
+    presence = df.groupby("repo_name")["date"].nunique().rename("days_present").reset_index() #Count how many days it appeared
+    presence["presence_pct"] = presence["days_present"] / max(1, total_days) # days present/total days
     return presence.sort_values(["days_present", "presence_pct"], ascending=False)
 
-def compute_avg_stars(df: pd.DataFrame) -> pd.DataFrame:
+def compute_avg_stars(df: pd.DataFrame) -> pd.DataFrame: #compute performance matrix #which repos perform best on average?
     agg = df.groupby("repo_name")["stars"].agg(["mean", "std", "max", "min"]).reset_index()
     agg = agg.rename(columns={"mean": "avg_stars", "std": "std_stars"})
-    agg["avg_stars"] = agg["avg_stars"].fillna(0)
+    agg["avg_stars"] = agg["avg_stars"].fillna(0) # fillna(0) handles missing values
     agg["std_stars"] = agg["std_stars"].fillna(0)
     return agg
 
-def compute_avg_rank(df: pd.DataFrame) -> pd.DataFrame:
+def compute_avg_rank(df: pd.DataFrame) -> pd.DataFrame:#assign a rank by stars per day
     tmp = df.copy()
     tmp["rank"] = tmp.groupby("date")["stars"].rank(ascending=False, method="min")
     avg_rank = tmp.groupby("repo_name")["rank"].mean().reset_index().rename(columns={"rank": "avg_rank"})
@@ -44,7 +54,7 @@ def compute_trend_slope(df: pd.DataFrame) -> pd.DataFrame:
         slopes.append({"repo_name": repo, "slope": float(m)})
     return pd.DataFrame(slopes)
 
-def summarize_stats(rows: List[Tuple[str, str, int]], top_n: int = 10, min_presence_pct: float = 0.5) -> Dict:
+def summarize_stats(rows: List[Tuple[str, str, int]], top_n: int = 10, min_presence_pct: float = 0.5) -> Dict: #top10
 
     df = rows_to_df(rows)
     if df.empty:
@@ -56,7 +66,7 @@ def summarize_stats(rows: List[Tuple[str, str, int]], top_n: int = 10, min_prese
             "top_by_average_stars": []
         }
 
-    presence = compute_presence(df)
+    presence = compute_presence(df) #how many times hhow distict dates each repo has appeared. present percentage. out of 3 or out of 7 days, how many days it is present?
     avg = compute_avg_stars(df)
     avg_rank = compute_avg_rank(df)
     slope = compute_trend_slope(df)

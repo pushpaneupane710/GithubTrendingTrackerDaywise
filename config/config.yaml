@@ -1,6 +1,8 @@
 scraper:
   trending_url: "https://github.com/trending"
-  since: "monthly" # daily, weekly, monthly
+  since: "weekly" # daily, weekly, monthly
+  # https://github.com/trending?since=weekly # weekly
+  # https://github.com/trending?since=monthly #monthly
   user_agent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"
 
 database:

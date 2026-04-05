@@ -33,7 +33,7 @@ class GitHubScraper:
             raise RuntimeError(f"Failed to fetch {self.url}: {resp.status_code}")
         soup = BeautifulSoup(resp.text, "html.parser")
         repo_list = []
-        items = soup.find_all("article", class_="Box-row")
+        items = soup.find_all("article", class_="Box-row")# class is box row
         for item in tqdm(items, desc="Scraping repos"):
             a = item.find("h2")
             if a and a.find("a"):

@@ -2,8 +2,8 @@ import sys
 import os
 import pprint
 
-
-PROJECT_ROOT = os.path.dirname(os.path.abspath(__file__))
+# sys.path.append is path to import from different folders
+PROJECT_ROOT = os.path.dirname(os.path.abspath(__file__)) # when i run python main.py, this file will be replaced by main itself
 if PROJECT_ROOT not in sys.path:
     sys.path.append(PROJECT_ROOT)
 
@@ -14,8 +14,8 @@ from src.stats import summarize_stats, top_repo_names_from_summary
 from src.plotting import plot_top_repos
 
 def main():
-    cfg = load_config(os.path.join(PROJECT_ROOT, "config", "config.yaml"))
-    
+    cfg = load_config(os.path.join(PROJECT_ROOT, "config", "config.yaml"))#read the config
+    #print(cfg)
     data_folder = os.path.join(PROJECT_ROOT, "data")
     output_folder = os.path.join(PROJECT_ROOT, cfg["output"]["folder"])
     db_path = os.path.join(PROJECT_ROOT, cfg["database"]["path"])

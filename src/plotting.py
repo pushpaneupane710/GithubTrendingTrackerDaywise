@@ -14,7 +14,7 @@ def plot_top_repos(rows: List[Tuple[str, str, int]],
     if df.empty:
         print("No rows to plot.")
         return None
-    
+    #if df is there, convert it into data, creating pivot
     df["date"] = pd.to_datetime(df["date"])
     pivot = df.pivot_table(index="date", columns="repo_name", values="stars", aggfunc="first")
 
